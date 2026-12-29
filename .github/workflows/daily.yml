@@ -1,0 +1,27 @@
+name: 求人の更新と公開
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '0 22 * * *' }]   # 日本時間の朝7時ごろ
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    env: { TZ: Asia/Tokyo }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 求人を確かめる
+        if: github.event_name != 'push'
+        run: |
+          python3 job_check.py
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add data && (git diff --cached --quiet || git commit -m "求人の確認 $(date +%F)")
+          git push
+      - run: mkdir site && cp -r index.html app.js local.js pdf.js vendor jobs.json manifest.webmanifest icon.png data site/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: d
+        uses: actions/deploy-pages@v4

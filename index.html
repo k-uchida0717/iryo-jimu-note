@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>医療事務の転職ノート</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#007a4d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="転職ノート">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a14);--ink:light-dark(#10201a,#eaf4ee);--sub:light-dark(#4d5f57,#a5bab0);--line:light-dark(#d5dfda,#2b4037);--main:light-dark(#007a4d,#35c48a);--on:light-dark(#fff,#04140d);--pink:light-dark(#ffd6e0,#4a2430);--pinkink:light-dark(#8c1238,#ffc2d1);--soft:light-dark(#eaf6f0,#13291f);--card:light-dark(#fff,#10231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,7vw,40px);line-height:1.15;font-weight:900}h2{font-size:22px;line-height:1.3;font-weight:900}h3{font-size:18px;line-height:1.4;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit;font-size:16px}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;cursor:pointer;font-weight:700}
+button.go{background:var(--main);color:var(--on);border-color:var(--main)}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+textarea{resize:vertical;line-height:1.7}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+a{color:var(--main)}label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+.top{background:var(--main);color:var(--on);padding-block:22px 20px}
+.top p{font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.steps b{display:block;font-size:30px;line-height:1.1;font-weight:900}.steps span{font-size:13px}
+.due{background:var(--pink);color:var(--pinkink);padding-block:14px}
+.due ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.due button{all:unset;cursor:pointer;display:flex;gap:10px;width:100%;min-height:40px;align-items:center}
+.due button:focus-visible{outline:3px solid var(--pinkink)}
+.due b{flex:none;width:6.2em;font-weight:900}
+.sec{padding-block:20px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tools .wide{grid-column:1/-1}
+@media(min-width:760px){.tools{grid-template-columns:2fr 1fr 1fr 1fr}.tools .wide{grid-column:auto}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.list{display:grid;gap:14px;margin-top:16px;align-items:start}
+.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px}
+.card.off{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft)}.tag.a{background:var(--main);color:var(--on)}.tag.hot{background:var(--pink);color:var(--pinkink)}
+.meta{font-size:14px;color:var(--sub)}
+.bar{position:relative;height:30px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;inset-block:6px;background:var(--main);border-radius:4px;min-width:6px}
+.bar i.q{background:repeating-linear-gradient(135deg,var(--main) 0 5px,transparent 5px 9px);border:1px solid var(--main)}
+.bar u{position:absolute;inset-block:0;width:2px;background:var(--pinkink)}
+.news{background:var(--pink);color:var(--pinkink);border-radius:8px;padding:8px 10px}
+.pay{display:flex;justify-content:space-between;gap:8px;font-size:14px}.pay b{font-size:18px}
+.like{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.like button{padding:4px;font-size:14px}
+.like button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--main);border-radius:10px;font-weight:700;text-decoration:none}
+.links a.go{background:var(--main);color:var(--on)}
+dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px 10px;margin:0;font-size:15px}dt{color:var(--sub);font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.chk{display:grid}.chk label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;font-weight:500}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--main)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--main)}
+.more{display:grid;gap:14px;padding-top:6px}
+.cmp{display:grid;gap:4px;margin-top:14px}
+.cmp button{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.6em;gap:8px;align-items:center;border:0;padding:3px 0;text-align:left;font-weight:500;font-size:14px;background:none;border-radius:6px}
+.cmp span:last-child{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.6em;gap:8px;font-size:13px;color:var(--sub)}.axis div{display:flex;justify-content:space-between}
+@media(max-width:480px){.cmp button,.axis{grid-template-columns:minmax(0,7.4em) minmax(0,1fr) 5.2em}}
+.chanhead{background:var(--pink);color:var(--pinkink);padding-block:20px}
+.chan{display:grid;gap:20px}@media(min-width:900px){.chan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.log{display:grid;gap:10px;margin-block:12px}
+.msg{border-radius:14px;padding:10px 14px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{background:var(--main);color:var(--on);margin-left:14%}
+.fix{border:2px solid var(--main);border-radius:14px;padding:14px;display:grid;gap:10px}
+.fix del,.fix ins{display:block;white-space:pre-wrap;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:15px;overflow-wrap:anywhere}.fix del{background:var(--pink);color:var(--pinkink)}.fix ins{background:var(--soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:4px}.chips button{flex:none;font-size:14px}
+.part{border-top:1px solid var(--line);padding-block:12px;display:grid;gap:8px}
+.part pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}mark{background:var(--pink);color:var(--pinkink);border-radius:3px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;margin:auto}
+nav a{min-height:62px;display:grid;place-items:center;align-content:center;text-align:center;text-decoration:none;color:var(--sub);font-size:13px;font-weight:700;line-height:1.3;border-top:4px solid transparent}
+nav a[aria-current]{color:var(--main);border-color:var(--main)}
+#toast{position:fixed;left:16px;right:16px;bottom:78px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;z-index:9;font-weight:700}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:14px}
+dialog{width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog ol{margin:12px 0;padding:0;list-style:none;display:grid;gap:16px}dialog li{display:grid;gap:8px}dialog .links a{width:100%;justify-content:center}
+.io{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;display:grid;gap:10px}
+#ph-img{border-radius:6px;object-fit:cover}
+</style></head><body>
+
+<main id="v-list">
+<header class="top"><div class="wrap"><h1>転職ノート</h1><p id="sum">読み込んでいます…</p><div class="steps" id="steps"></div><p id="fresh" style="margin-top:12px"></p></div></header>
+<section class="due" id="due" hidden><div class="wrap"><h3>締切が近い求人</h3><ul id="dues"></ul></div></section>
+<section class="sec wrap">
+<div class="tools">
+<label class="wide">さがす<input id="f-q" type="search" placeholder="施設名、診療科、住所"></label>
+<label>分類<select id="f-g"><option value="">すべて</option><option value="A">A 優先</option><option value="B">B 検討</option><option value="C">C 確認してから</option></select></label>
+<label>状況<select id="f-s"></select></label>
+<label class="wide">並べ替え<select id="f-o"><option value="no">おすすめ順</option><option value="lim">締切が近い順</option><option value="pay">年収の上限が高い順</option><option value="com">通勤が短い順</option><option value="like">興味が高い順</option></select></label>
+</div>
+<div class="list" id="list"></div>
+<details id="adder" style="margin-top:18px"><summary>候補を自分で追加する</summary>
+<form id="add" class="more"><label>施設名<input id="n-name" required></label><label>住所<input id="n-addr"></label><label>診療科<input id="n-dept"></label>
+<div class="two"><label>月給の下限（万円）<input id="n-lo" type="number" step="0.1" min="0"></label><label>月給の上限（万円）<input id="n-hi" type="number" step="0.1" min="0"></label></div>
+<label>求人ページのURL<input id="n-url" type="url" placeholder="https://"></label><label>ホームページのURL<input id="n-hp" type="url" placeholder="https://"></label><button class="go">追加する</button></form></details>
+</section></main>
+
+<main id="v-compare" hidden><header class="top"><div class="wrap"><h1>年収で比べる</h1><p>棒は年収の下限から上限です。縦の線が希望年収です。</p></div></header>
+<section class="sec wrap"><label style="max-width:320px">希望年収（万円）<input id="target" type="number" min="200" max="800" step="10" value="350"></label>
+<div class="cmp" id="cmp"></div><div class="axis"><span></span><div><span>250</span><span>375</span><span>500万</span></div><span></span></div>
+<p class="meta" style="margin-top:14px">月給に、前年度などの賞与を足した試算です。しま模様は賞与の金額が不明で、賞与を含めていません。入社1年目は少ないことがあります。求人の情報は1日1回の確認を反映します。最後に確認した日は「候補」の上に出ます。</p></section></main>
+
+<main id="v-doc" hidden><header class="chanhead"><div class="wrap"><h1 id="d-title"></h1><p id="d-lead"></p></div></header>
+<section class="sec wrap chan"><div><h2>直したいことを頼む</h2>
+<label style="margin-top:10px">応募先（あれば）<select id="d-job"></select></label>
+<div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips"></div>
+<form id="ask"><label for="d-text">お願いの内容</label><textarea id="d-text" rows="3" placeholder="例：志望動機をもう少し短くして"></textarea><button class="go" id="d-send" style="width:100%;margin-top:8px">頼む</button></form>
+<p class="meta" style="margin-top:8px">お願いの文章に、氏名、住所、電話、メール、生年月日は入りません。職歴や勤務先の名前は入ります。直し案は、反映を押すまで書類に入りません。</p></div>
+<div><h2>今の書類</h2><p class="meta" id="d-left"></p><div class="row" style="margin-block:10px"><button class="go" id="d-pdf">PDFで保存</button><button id="d-word">Wordで保存</button><button id="d-copy">文章をコピー</button><button id="d-undo">1つ前に戻す</button></div>
+<label id="d-kindw" hidden>志望動機の種類<select id="d-kind"><option value="motive_c">クリニック用</option><option value="motive_h">病院用</option></select></label>
+<div id="ph" class="io" hidden><h3>証明写真</h3><div class="row"><img id="ph-img" alt="登録した証明写真" width="60" height="80" hidden><label style="flex:1">写真を選ぶ（縦4：横3に切り抜きます）<input id="ph-in" type="file" accept="image/*"></label><button id="ph-del" hidden>写真を外す</button></div></div>
+<div id="parts" style="margin-top:14px"></div>
+<div class="io"><h3>データの読み込みと控え</h3><label>書類データか控えを読み込む<input id="io-in" type="file" accept=".json,application/json"></label><button id="io-out">控えを保存する</button><p class="meta">入力した内容と書類は、この端末の中だけに保存します。機種を変える前や、ブラウザーの履歴を消す前に、控えを保存してください。</p><p id="io-msg" role="status"></p></div></div></section></main>
+<dialog id="pdf" aria-labelledby="pdf-h"><h2 id="pdf-h">PDFができました</h2><p id="pdf-left" class="news" style="margin-top:12px"></p><div class="links" style="display:grid;margin-block:14px"><button class="go" id="pdf-share">保存・送る</button><a id="pdf-open" target="_blank" rel="noopener">PDFを開く</a><a id="pdf-save">この端末に保存</a></div><button id="pdf-close">閉じる</button></dialog>
+<dialog id="ai" aria-labelledby="ai-h"><h2 id="ai-h">AIに直し案を頼む</h2><ol>
+<li><b>1. お願いの文章をコピーする</b><button class="go" id="ai-copy">お願いの文章をコピー</button><textarea id="ai-text" rows="4" readonly hidden aria-label="お願いの文章"></textarea></li>
+<li><b>2. AIを開いて貼り付け、送る</b><div class="links two"><a href="https://claude.ai/new" target="_blank" rel="noopener">Claudeを開く</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div></li>
+<li><label for="ai-back">3. 返事を全部コピーして、ここに貼り付ける</label><textarea id="ai-back" rows="5"></textarea></li></ol>
+<p id="ai-err" role="alert"></p><div class="row"><button class="go" id="ai-ok">直し案を見る</button><button id="ai-no">やめる</button></div></dialog>
+
+<nav><div><a href="#list">候補</a><a href="#compare">比べる</a><a href="#resume">履歴書<br>chan</a><a href="#career">職務経歴書<br>chan</a></div></nav>
+<div id="toast" role="status" hidden></div>
+<script src="local.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js" defer></script>
+</body></html>
