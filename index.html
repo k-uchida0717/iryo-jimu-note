@@ -107,7 +107,7 @@ dialog ol{margin:12px 0;padding:0;list-style:none;display:grid;gap:16px}dialog l
 <label style="margin-top:10px">応募先（あれば）<select id="d-job"></select></label>
 <div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips"></div>
 <form id="ask"><label for="d-text">お願いの内容</label><textarea id="d-text" rows="3" placeholder="例：志望動機をもう少し短くして"></textarea><button class="go" id="d-send" style="width:100%;margin-top:8px">頼む</button></form>
-<p class="meta" style="margin-top:8px">お願いの文章に、氏名、住所、電話、メール、生年月日は入りません。職歴や勤務先の名前は入ります。直し案は、反映を押すまで書類に入りません。</p></div>
+<p class="meta" style="margin-top:8px">お願いの文章に、氏名、住所、電話、メール、生年月日は入りません。職歴や勤務先の名前は入ります。AIの返事を貼って「書類に反映する」を押すと、下の書類が変わります。元に戻すときは「1つ前に戻す」を押してください。</p></div>
 <div><h2>今の書類</h2><p class="meta" id="d-left"></p><div class="row" style="margin-block:10px"><button class="go" id="d-pdf">PDFで保存</button><button id="d-word">Wordで保存</button><button id="d-copy">文章をコピー</button><button id="d-undo">1つ前に戻す</button></div>
 <label id="d-kindw" hidden>志望動機の種類<select id="d-kind"><option value="motive_c">クリニック用</option><option value="motive_h">病院用</option></select></label>
 <div id="ph" class="io" hidden><h3>証明写真</h3><div class="row"><img id="ph-img" alt="登録した証明写真" width="60" height="80" hidden><label style="flex:1">写真を選ぶ（縦4：横3に切り抜きます）<input id="ph-in" type="file" accept="image/*"></label><button id="ph-del" hidden>写真を外す</button></div></div>
@@ -118,7 +118,7 @@ dialog ol{margin:12px 0;padding:0;list-style:none;display:grid;gap:16px}dialog l
 <li><b>1. お願いの文章をコピーする</b><button class="go" id="ai-copy">お願いの文章をコピー</button><textarea id="ai-text" rows="4" readonly hidden aria-label="お願いの文章"></textarea></li>
 <li><b>2. AIを開いて貼り付け、送る</b><div class="links two"><a href="https://claude.ai/new" target="_blank" rel="noopener">Claudeを開く</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く</a></div></li>
 <li><label for="ai-back">3. 返事を全部コピーして、ここに貼り付ける</label><textarea id="ai-back" rows="5"></textarea></li></ol>
-<p id="ai-err" role="alert"></p><div class="row"><button class="go" id="ai-ok">直し案を見る</button><button id="ai-no">やめる</button></div></dialog>
+<p id="ai-err" role="alert"></p><div class="row"><button class="go" id="ai-ok">書類に反映する</button><button id="ai-raw" hidden>志望動機にそのまま入れる</button><button id="ai-no">やめる</button></div></dialog>
 
 <nav><div><a href="#list">候補</a><a href="#compare">比べる</a><a href="#resume">履歴書<br>chan</a><a href="#career">職務経歴書<br>chan</a></div></nav>
 <div id="toast" role="status" hidden></div>

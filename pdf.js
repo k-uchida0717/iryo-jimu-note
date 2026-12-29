@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const blob = await window.makePDF(x), name = x.kind === 'career' ? '職務経歴書.pdf' : '履歴書.pdf';
       URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
       $('pdf-open').href = url; $('pdf-save').href = url; $('pdf-save').download = name;
-      $('pdf-left').hidden = !left.length; $('pdf-left').textContent = left.length ? `【　】の空欄が残っています：${[...new Set(left)].join('、')}。提出する前に直して、もう一度PDFにしてください。` : '';
+      $('pdf-h').textContent = 'PDFができました' + (x.kind === 'career' ? '' : x.motive === 'motive_h' ? '（志望動機：病院用）' : '（志望動機：クリニック用）'); $('pdf-left').hidden = !left.length; $('pdf-left').textContent = left.length ? `【　】の空欄が残っています：${[...new Set(left)].join('、')}。提出する前に直して、もう一度PDFにしてください。` : '';
       const file = new File([blob], name, { type: 'application/pdf' }), can = !!navigator.canShare?.({ files: [file] });
       $('pdf-share').hidden = !can; $('pdf-share').onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
       $('pdf').showModal();

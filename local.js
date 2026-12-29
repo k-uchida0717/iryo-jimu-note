@@ -17,14 +17,18 @@ const db = {
 const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
 
 // AIへのお願い：文章をコピーして自分のAIに貼り、返事を貼り戻す
-const read = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) return null; const x = t.slice(a, b + 1); for (const y of [x, x.replace(/[“”]/g, '"')]) try { return JSON.parse(y); } catch {} return null; };
+const nl = t => { let q = false, r = ''; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '\\' && q) { r += c + (t[++i] ?? ''); continue; } if (c === '"') q = !q; r += q && c === '\n' ? '\\n' : q && c === '\r' ? '' : c; } return r; };   // 文章の中の改行を直す
+const read = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) return null; const x = t.slice(a, b + 1); for (const y of [x, x.replace(/[“”]/g, '"')].flatMap(y => [y, nl(y)])) try { return JSON.parse(y); } catch {} return null; };
 const sample = { json: prompt => new Promise(ok => {
-  const d = $('ai'), out = $('ai-back'); out.value = ''; $('ai-err').textContent = ''; $('ai-text').value = prompt; d.showModal();
-  const end = v => { d.onclose = null; if (d.open) d.close(); ok(v); };
-  d.onclose = () => end({ reply: '中止しました。', changes: [] });
-  $('ai-no').onclick = () => d.close();
+  const d = $('ai'), out = $('ai-back'); out.value = ''; $('ai-raw').hidden = true; $('ai-err').textContent = ''; $('ai-text').value = prompt; d.showModal();
+  const end = v => { d.onclose = d.oncancel = null; if (d.open) d.close(); ok(v); };
+  const stop = () => end({ reply: '中止しました。', changes: [] });
+  d.onclose = d.oncancel = stop; $('ai-no').onclick = stop;
   $('ai-copy').onclick = () => navigator.clipboard.writeText(prompt).then(() => { $('ai-copy').textContent = 'コピーしました'; setTimeout(() => $('ai-copy').textContent = 'お願いの文章をコピー', 2500); }, () => { $('ai-text').hidden = false; $('ai-text').select(); $('ai-err').textContent = '下の文章を長押しして、コピーしてください。'; });
-  $('ai-ok').onclick = () => { const r = read(out.value); if (r) end(r); else $('ai-err').textContent = '返事を読み取れませんでした。AIの返事を、最初の { から最後の } まで全部貼り付けてください。'; };
+  $('ai-ok').onclick = () => { const r = read(out.value); if (r && Array.isArray(r.changes)) { end(r); return; }
+    const t = out.value.trim(), can = location.hash === '#resume' && t && !/[{}]/.test(t); $('ai-raw').hidden = !can;
+    $('ai-err').textContent = !t ? 'AIの返事を貼り付けてください。' : can ? '貼り付けた文章が志望動機だけなら、下のボタンでそのまま入れられます。前置きがあれば、先に消してください。' : '返事を読み取れませんでした。AIの返事を、最初の { から最後の } まで全部貼り付けてください。'; };
+  $('ai-raw').onclick = () => end({ reply: '貼り付けた文章を、志望動機に入れました。', changes: [{ id: $('d-kind').value, text: out.value.trim() }] });
 }) };
 window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : n === 'downloads' ? { save: async o => save(o.data, o.filename) } : null };
 

@@ -120,7 +120,10 @@ const mine = (id, d, i) => ({ g: 'B 検討', kind: '自分で追加', sta: '', g
 const paper = () => papers[kind];
 const parts = () => (paper()?.sections || []);
 const visible = () => kind === 'career' ? parts() : parts().filter(s => !/^motive_/.test(s.id) || s.id === $('d-kind').value);
-function jobSel() { const v = $('d-job').value; $('d-job').innerHTML = '<option value="">選ばない</option>' + jobs().map(j => `<option value="${esc(j.id)}">${esc(j.name)}</option>`).join(''); $('d-job').value = v; }
+const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch { return ''; } };
+const setKind = v => { $('d-kind').value = v; mem('tenshoku-kind', v); };
+if (mem('tenshoku-kind') === 'motive_h') $('d-kind').value = 'motive_h';
+function jobSel() { const v = $('d-job').value || mem('tenshoku-job'); $('d-job').innerHTML = '<option value="">選ばない</option>' + jobs().map(j => `<option value="${esc(j.id)}">${esc(j.name)}</option>`).join(''); $('d-job').value = v; }
 function drawDoc() {
   const D = DOCS[kind]; $('d-title').textContent = D.title; $('d-lead').textContent = D.lead; $('d-kindw').hidden = $('ph').hidden = kind !== 'resume';
   $('chips').innerHTML = D.chips.map(c => `<button type="button">${c}</button>`).join('');
@@ -146,8 +149,8 @@ $('parts').addEventListener('click', async e => {
   else if (e.target.closest('[data-ok]')) { const t = w.querySelector('textarea').value; e.target.focus(); if (t === s.text || await putPart([{ id: s.id, text: t }])) { drawParts(); toast('保存しました'); } }
   else if (e.target.closest('[data-no]')) { e.target.focus(); drawParts(); }
 });
-$('d-kind').addEventListener('change', drawParts);
-$('d-job').addEventListener('change', e => { const j = jobs().find(x => x.id === e.target.value); if (j && kind === 'resume') { $('d-kind').value = /^病院/.test(j.kind) ? 'motive_h' : 'motive_c'; drawParts(); } });
+$('d-kind').addEventListener('change', () => { setKind($('d-kind').value); drawParts(); });
+$('d-job').addEventListener('change', e => { mem('tenshoku-job', e.target.value); const j = jobs().find(x => x.id === e.target.value); if (j && kind === 'resume') { setKind(/^病院/.test(j.kind) ? 'motive_h' : 'motive_c'); drawParts(); } });
 $('d-undo').addEventListener('click', async () => {
   const p = paper(), h = p?.hist?.at(-1); if (!h) return;
   const next = { ...p, sections: p.sections.map(s => { const o = h.old.find(x => x.id === s.id); return o ? { ...s, text: o.text } : s; }), hist: p.hist.slice(0, -1) };
@@ -160,26 +163,50 @@ try { chats = { ...chats, ...JSON.parse(localStorage.getItem(LS) || '{}') }; } c
 const keep = () => { for (const k in chats) chats[k] = chats[k].slice(-16); try { localStorage.setItem(LS, JSON.stringify(chats)); } catch {} };
 function drawLog() {
   const c = chats[kind];
-  $('log').innerHTML = (c.length ? c.map((m, i) => `<div class="msg ${m.me ? 'me' : ''}">${esc(m.text)}</div>` + (m.changes || []).map((x, n) => `<div class="fix"><h3>${esc(parts().find(s => s.id === x.id)?.label || '')}</h3><del>${esc(x.old)}</del><ins>${esc(x.text)}</ins>${x.done ? `<p class="meta">${esc(x.done)}</p>` : `<div class="row"><button class="go" data-take="${i},${n}">反映する</button><button data-skip="${i},${n}">見送る</button></div>`}</div>`).join('')).join('') : `<div class="msg">${kind === 'resume' ? '応募先を選んで「志望動機をこの応募先に合わせて」と頼むと、直し案を作ります。' : 'どこを、どう直したいか教えてください。直し案を前後で並べて見せます。'}</div>`) + (busy ? '<div class="msg" id="wait">AIの返事を待っています…</div>' : '');
+  $('log').innerHTML = (c.length ? c.map((m, i) => `<div class="msg ${m.me ? 'me' : ''}">${esc(m.text)}</div>` + (m.changes || []).map((x, n) => `<div class="fix"><h3>${esc(parts().find(s => s.id === x.id)?.label || '')}</h3><del>${esc(x.old)}</del><ins>${esc(x.text)}</ins>${x.done ? `<p class="meta">${esc(x.done)}</p>` : `<div class="row"><button class="go" data-take="${i},${n}">反映する</button><button data-skip="${i},${n}">見送る</button></div>`}</div>`).join('')).join('') : `<div class="msg">${kind === 'resume' ? '応募先を選んで「志望動機をこの応募先に合わせて」と頼み、AIの返事を貼り戻すと、下の書類に反映します。' : 'どこを、どう直したいか教えてください。返事を貼り戻すと、下の書類に反映します。'}</div>`) + (busy ? '<div class="msg" id="wait">AIの返事を待っています…</div>' : '');
 }
 $('log').addEventListener('click', async e => {
   const t = e.target.closest('[data-take]'), s = e.target.closest('[data-skip]'); if (!t && !s) return;
   const [i, n] = (t ? t.dataset.take : s.dataset.skip).split(',').map(Number), x = chats[kind][i].changes[n];
-  if (t) { if (parts().find(p => p.id === x.id)?.text !== x.old) { toast('この欄は後から変わっています。もう一度頼んでください'); return; } if (!await putPart([{ id: x.id, text: x.text }])) return; x.done = '反映しました'; } else x.done = '見送りました';
+  if (t) { if (parts().find(p => p.id === x.id)?.text !== x.old) { toast('この欄は後から変わっています。もう一度頼んでください'); return; } if (!await putPart([{ id: x.id, text: x.text }])) return; x.done = '反映しました'; reveal(x.id); } else x.done = '見送りました';
   keep(); drawLog();
 });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('d-text').value = b.textContent; $('d-text').focus(); } });
+// 反映した欄を下の書類で見せる。志望動機は、直した方（クリニック用・病院用）に切り替える
+function reveal(id) {
+  if (/^motive_/.test(id)) { setKind(id); drawParts(); }
+  setTimeout(() => $('parts').querySelector(`[data-s="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' }), 50);
+}
+const ASK = 'tenshoku-ask';
+// AIの返事を受け取り、書類に反映する
+async function receive(k, r) {
+  const secs = papers[k]?.sections || [], cs = Array.isArray(r?.changes) ? r.changes : [], ok = [];
+  for (const c of cs) { const s = secs.find(x => x.id === c?.id && !x.private); if (s && typeof c.text === 'string' && c.text.trim() && c.text !== s.text) ok.push({ id: s.id, text: c.text, old: s.text }); }
+  const m = { text: String(r?.reply || '直しました。') + (cs.length && !ok.length ? '（書類と同じ内容か、合う欄がなかったため、書類は変えていません）' : ''), changes: ok };
+  chats[k].push(m);
+  if (ok.length && kind === k && await putPart(ok.map(({ id, text }) => ({ id, text })))) { ok.forEach(x => x.done = '下の書類に反映しました。取り消すときは「1つ前に戻す」を押してください。'); reveal(ok[0].id); toast('書類に反映しました'); return true; }
+  return false;
+}
+// 別のアプリを開いている間に画面が読み直されても、返事を貼る画面から続けられるようにする
+let resumed = false;
+async function resumeAsk() {
+  if (resumed || busy) return; let a; try { a = JSON.parse(mem(ASK) || 'null'); } catch {}
+  if (!a || !papers[a.k] || Date.now() - a.at > 864e5) return;
+  resumed = true; if (kind !== a.k || $('v-doc').hidden) { location.hash = a.k; route(); }
+  busy = true; const sample = await claude.use('sample'), r = await sample.json(a.prompt);
+  busy = false; mem(ASK, ''); await receive(a.k, r); keep(); drawLog();
+}
 $('ask').addEventListener('submit', async e => {
   e.preventDefault(); const text = $('d-text').value.trim(), k = kind; if (!text || busy) return;
   if (!paper()) { toast('書類を読み込めていません'); return; }
   const j = jobs().find(x => x.id === $('d-job').value), log = chats[k];
   const past = log.slice(-6).map(m => (m.me ? '本人: ' : 'あなた: ') + m.text).join('\n');
-  log.push({ me: true, text }); $('d-text').value = ''; busy = true; $('d-send').disabled = true; drawLog();
+  log.push({ me: true, text }); $('d-text').value = ''; busy = true; $('d-send').disabled = true; drawLog(); let done = false;
   try {
     const sample = await claude.use('sample'); if (!sample) throw { code: 'not_granted' };
     const send = visible().filter(s => !s.private).map(({ id, label, text }) => ({ id, label, text }));
     const job = j ? { 施設名: j.name, 種類: j.kind, 診療科: j.dept, 所在地: j.addr, 仕事: j.job, 求める経験: j.need, 休日: j.rest } : null;
-    const r = await sample.json(`あなたは「${DOCS[k].title}」。日本の医療事務の転職書類を直す、ていねいな相談相手です。
+    const prompt = `あなたは「${DOCS[k].title}」。日本の医療事務の転職書類を直す、ていねいな相談相手です。
 守ること:
 - 書類に書かれていない経験、数字、資格、志望理由の事実を作らない。応募先の情報は下のデータだけを使い、診療方針などを推測しない。わからない所は【】の空欄で残し、何を書くか示す。
 - 頼まれた欄だけを直す。日付、勤務先、雇用形態は、本人が正しい値を示したとき以外は変えない。直すと良い点に気づいたら、返事で伝える。
@@ -190,13 +217,13 @@ $('ask').addEventListener('submit', async e => {
 応募先（JSON）: ${JSON.stringify(job)}
 これまでの会話: ${past || 'なし'}
 本人のお願い: ${text}
-JSONだけを返す: {"reply":"本人への短い返事（2〜3文）","changes":[{"id":"欄のid","text":"直した欄の全文"}]}。直す必要がなければ changes は空配列。`, { modelTier: 'complex', cache: false });
-    const ok = (Array.isArray(r?.changes) ? r.changes : []).filter(c => typeof c?.text === 'string' && send.some(s => s.id === c.id && s.text !== c.text)).map(c => ({ id: c.id, text: c.text, old: send.find(s => s.id === c.id).text }));
-    log.push({ text: String(r?.reply || '直し案を作りました。'), changes: ok });
+JSONだけを返す: {"reply":"本人への短い返事（2〜3文）","changes":[{"id":"欄のid","text":"直した欄の全文"}]}。直す必要がなければ changes は空配列。`;
+    keep(); mem(ASK, JSON.stringify({ k, prompt, at: Date.now() }));
+    const r = await sample.json(prompt); mem(ASK, ''); done = await receive(k, r);
   } catch (x) {
     log.push({ text: x?.code === 'rate_limited' ? '今は混み合っています。少し待ってから、もう一度頼んでください。' : x?.code === 'not_granted' ? 'AIを使う許可がありません。Claudeにサインインして、許可してから頼んでください。' : 'うまく作れませんでした。もう一度頼んでください。' }); $('d-text').value = text;
   }
-  busy = false; $('d-send').disabled = false; keep(); if (kind === k) drawLog(); $('log').lastElementChild?.scrollIntoView({ block: 'nearest' });
+  busy = false; $('d-send').disabled = false; keep(); if (kind === k) drawLog(); if (!done) $('log').lastElementChild?.scrollIntoView({ block: 'nearest' });
 });
 
 // Word
@@ -255,6 +282,6 @@ fetch('jobs.json').then(r => r.json()).then(a => { base = a; all(); }, () => { $
   db.collection('jobs').onSnapshot(q => { added = q.docs.map((d, i) => mine(d.id, d.data(), i)); all(); }, bad);
   db.collection('updates').onSnapshot(q => { const n = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); if (JSON.stringify(n) === JSON.stringify(ups)) return; ups = n; const a = document.activeElement; if ($('list').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { top(); compare(); a.addEventListener('blur', () => setTimeout(list, 300), { once: true }); } else all(); }, bad);
   db.doc('settings/main').onSnapshot(s => { if (s.exists && num(s.data().target) && s.data().target !== target) { target = s.data().target; $('target').value = target; list(); compare(); } }, bad);
-  for (const k in DOCS) db.doc('docs/' + k).onSnapshot(s => { if (s.exists) papers[k] = s.data(); ready = true; if (kind === k && !$('v-doc').hidden) drawParts(); }, () => { ready = true; drawParts(); });
+  for (const k in DOCS) db.doc('docs/' + k).onSnapshot(s => { if (s.exists) papers[k] = s.data(); ready = true; if (kind === k && !$('v-doc').hidden) drawParts(); resumeAsk(); }, () => { ready = true; drawParts(); });
 })();
 }
