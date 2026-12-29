@@ -22,7 +22,7 @@ const read = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 
 const sample = { json: prompt => new Promise(ok => {
   const d = $('ai'), out = $('ai-back'); out.value = ''; $('ai-raw').hidden = true; $('ai-err').textContent = ''; $('ai-text').value = prompt; d.showModal();
   const end = v => { d.onclose = d.oncancel = null; if (d.open) d.close(); ok(v); };
-  const stop = () => end({ reply: '中止しました。', changes: [] });
+  const stop = () => end({ stopped: true, changes: [] });
   d.onclose = d.oncancel = stop; $('ai-no').onclick = stop;
   $('ai-copy').onclick = () => navigator.clipboard.writeText(prompt).then(() => { $('ai-copy').textContent = 'コピーしました'; setTimeout(() => $('ai-copy').textContent = 'お願いの文章をコピー', 2500); }, () => { $('ai-text').hidden = false; $('ai-text').select(); $('ai-err').textContent = '下の文章を長押しして、コピーしてください。'; });
   $('ai-ok').onclick = () => { const r = read(out.value); if (r && Array.isArray(r.changes)) { end(r); return; }

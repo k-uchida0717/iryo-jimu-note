@@ -20,7 +20,10 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add data && (git diff --cached --quiet || git commit -m "求人の確認 $(date +%F)")
           git push
-      - run: mkdir site && cp -r index.html app.js local.js pdf.js vendor jobs.json manifest.webmanifest icon.png data site/
+      - run: |
+          V=$(cat index.html *.js | sha1sum | cut -c1-10)
+          mkdir site && cp -r index.html app.js local.js pdf.js art.js vendor jobs.json manifest.webmanifest icon.png data site/
+          sed -i "s/v=dev\"/v=$V\"/g; s/content=\"dev\"/content=\"$V\"/" site/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: d

@@ -1,95 +1,99 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>医療事務の転職ノート</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#007a4d">
+<meta name="version" content="dev"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ffdfd0">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="転職ノート">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a14);--ink:light-dark(#10201a,#eaf4ee);--sub:light-dark(#4d5f57,#a5bab0);--line:light-dark(#d5dfda,#2b4037);--main:light-dark(#007a4d,#35c48a);--on:light-dark(#fff,#04140d);--pink:light-dark(#ffd6e0,#4a2430);--pinkink:light-dark(#8c1238,#ffc2d1);--soft:light-dark(#eaf6f0,#13291f);--card:light-dark(#fff,#10231b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131c);--ink:light-dark(#1c2136,#eef0f8);--sub:light-dark(#5c6276,#a7adc2);--line:light-dark(#e3e5ec,#2c3042);--main:light-dark(#2346d6,#7f98ff);--on:light-dark(#fff,#0d1020);--hot:light-dark(#f0603a,#ff8563);--hotink:light-dark(#b93a17,#ffab91);--field:light-dark(#ffdfd0,#262c4c);--soft:light-dark(#f4f5f9,#1b1e2b);--card:light-dark(#fff,#171a26);--paper:light-dark(#fff,#e9ebf5);--shade:light-dark(#d9ddea,#b4bad0)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,7vw,40px);line-height:1.15;font-weight:900}h2{font-size:22px;line-height:1.3;font-weight:900}h3{font-size:18px;line-height:1.4;font-weight:700}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,8vw,48px);line-height:1.2;font-weight:600}h2{font-size:21px;line-height:1.4;font-weight:600}h3{font-size:16px;line-height:1.5;font-weight:600}b{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit;font-size:16px}
-button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;cursor:pointer;font-weight:700}
-button.go{background:var(--main);color:var(--on);border-color:var(--main)}
-input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+button{min-height:44px;border:1px solid var(--line);background:none;border-radius:99px;padding:6px 18px;cursor:pointer;font-weight:500}
+button.go{background:var(--main);color:var(--on);border-color:var(--main)}button:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;min-height:46px;border:0;background:var(--soft);border-radius:10px;padding:9px 12px}
 textarea{resize:vertical;line-height:1.7}
-:focus-visible{outline:3px solid var(--main);outline-offset:2px}
-a{color:var(--main)}label{font-size:14px;font-weight:700;display:grid;gap:4px}
-.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
-.top{background:var(--main);color:var(--on);padding-block:22px 20px}
-.top p{font-size:15px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.steps b{display:block;font-size:30px;line-height:1.1;font-weight:900}.steps span{font-size:13px}
-.due{background:var(--pink);color:var(--pinkink);padding-block:14px}
-.due ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
-.due button{all:unset;cursor:pointer;display:flex;gap:10px;width:100%;min-height:40px;align-items:center}
-.due button:focus-visible{outline:3px solid var(--pinkink)}
-.due b{flex:none;width:6.2em;font-weight:900}
-.sec{padding-block:20px}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tools .wide{grid-column:1/-1}
-@media(min-width:760px){.tools{grid-template-columns:2fr 1fr 1fr 1fr}.tools .wide{grid-column:auto}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.list{display:grid;gap:14px;margin-top:16px;align-items:start}
-.card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px}
-.card.off{opacity:.55}
-.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft)}.tag.a{background:var(--main);color:var(--on)}.tag.hot{background:var(--pink);color:var(--pinkink)}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+a{color:var(--main)}label{font-size:13px;font-weight:500;color:var(--sub);display:grid;gap:4px}label :is(input,select,textarea){color:var(--ink);font-weight:400}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(20px,3vw)}
+.hero{background:var(--field);overflow:clip}.hero .wrap{display:grid;padding-top:30px}.hero p{margin-top:6px;max-width:30em}
+.hero svg{display:block;overflow-x:visible;overflow-y:clip;width:100%;max-width:400px;margin:14px auto 0}
+@media(min-width:700px){.hero .wrap{grid-template-columns:1fr 1fr;align-items:end}.hero .wrap>div:first-child{align-self:center;padding-bottom:30px}.hero svg{max-width:460px;margin-right:0}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:22px 16px}
+.steps b{display:block;font-size:32px;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums}.steps span{font-size:13px;color:var(--sub)}
+.due{padding-block:6px 10px}
+.due ul{list-style:none;margin:6px 0 0;padding:0}
+.due li{border-top:1px solid var(--line)}
+.due button{all:unset;cursor:pointer;display:flex;gap:12px;width:100%;min-height:48px;align-items:center}
+.due button:focus-visible{outline:2px solid var(--main)}
+.due b{flex:none;width:5.4em;color:var(--hotink)}
+.sec{padding-block:26px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-block:4px 8px}.tools .wide{grid-column:1/-1}
+@media(min-width:760px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .wide{grid-column:auto}.list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}}
+.list{display:grid;margin-top:8px;align-items:start}
+.card{border-top:1px solid var(--line);padding-block:24px;display:grid;gap:12px}
+.card.off{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-size:13px;font-weight:500;color:var(--sub)}.tag+.tag::before{content:"・";margin-right:4px;color:var(--sub);font-weight:400}.card>.row{gap:0 4px}.tag.a{color:var(--main)}.tag.hot{color:var(--hotink)}
 .meta{font-size:14px;color:var(--sub)}
-.bar{position:relative;height:30px;background:var(--soft);border-radius:6px;overflow:hidden}
-.bar i{position:absolute;inset-block:6px;background:var(--main);border-radius:4px;min-width:6px}
-.bar i.q{background:repeating-linear-gradient(135deg,var(--main) 0 5px,transparent 5px 9px);border:1px solid var(--main)}
-.bar u{position:absolute;inset-block:0;width:2px;background:var(--pinkink)}
-.news{background:var(--pink);color:var(--pinkink);border-radius:8px;padding:8px 10px}
-.pay{display:flex;justify-content:space-between;gap:8px;font-size:14px}.pay b{font-size:18px}
-.like{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.like button{padding:4px;font-size:14px}
+.bar{position:relative;height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.bar i{position:absolute;inset-block:0;background:var(--main);border-radius:7px;min-width:6px}
+.bar i.q{background:repeating-linear-gradient(135deg,var(--main) 0 4px,transparent 4px 8px)}
+.bar u{position:absolute;inset-block:0;width:2px;background:var(--hot)}
+.news{background:var(--field);border-radius:10px;padding:10px 14px}
+.pay{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--sub)}.pay b{font-size:22px;font-weight:500;color:var(--ink)}
+.like{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.like button{padding:4px}
 .like button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
-.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--main);border-radius:10px;font-weight:700;text-decoration:none}
-.links a.go{background:var(--main);color:var(--on)}
-dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px 10px;margin:0;font-size:15px}dt{color:var(--sub);font-weight:700}dd{margin:0;overflow-wrap:anywhere}
-.chk{display:grid}.chk label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;font-weight:500}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--main)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--main)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;border:1px solid var(--line);border-radius:99px;font-weight:500;text-decoration:none;color:var(--ink)}
+.links a.go{background:var(--main);color:var(--on);border-color:var(--main)}
+dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px 10px;margin:0;font-size:15px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
+.chk{display:grid}.chk label{display:flex;gap:12px;align-items:center;min-height:46px;font-size:16px;font-weight:400;color:var(--ink)}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--main)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+details>summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:500;color:var(--main);list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 10px}[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .more{display:grid;gap:14px;padding-top:6px}
-.cmp{display:grid;gap:4px;margin-top:14px}
-.cmp button{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.6em;gap:8px;align-items:center;border:0;padding:3px 0;text-align:left;font-weight:500;font-size:14px;background:none;border-radius:6px}
+.cmp{display:grid;gap:6px;margin-top:18px}
+.cmp button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.8em;gap:10px;align-items:center;border:0;padding:3px 0;text-align:left;font-weight:400;font-size:14px;border-radius:6px;line-height:1.4}
 .cmp span:last-child{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
-.axis{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.6em;gap:8px;font-size:13px;color:var(--sub)}.axis div{display:flex;justify-content:space-between}
-@media(max-width:480px){.cmp button,.axis{grid-template-columns:minmax(0,7.4em) minmax(0,1fr) 5.2em}}
-.chanhead{background:var(--pink);color:var(--pinkink);padding-block:20px}
-.chan{display:grid;gap:20px}@media(min-width:900px){.chan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.log{display:grid;gap:10px;margin-block:12px}
-.msg{border-radius:14px;padding:10px 14px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{background:var(--main);color:var(--on);margin-left:14%}
-.fix{border:2px solid var(--main);border-radius:14px;padding:14px;display:grid;gap:10px}
-.fix del,.fix ins{display:block;white-space:pre-wrap;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:15px;overflow-wrap:anywhere}.fix del{background:var(--pink);color:var(--pinkink)}.fix ins{background:var(--soft)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-block:4px}.chips button{flex:none;font-size:14px}
-.part{border-top:1px solid var(--line);padding-block:12px;display:grid;gap:8px}
-.part pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}mark{background:var(--pink);color:var(--pinkink);border-radius:3px}
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:5}
-nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;margin:auto}
-nav a{min-height:62px;display:grid;place-items:center;align-content:center;text-align:center;text-decoration:none;color:var(--sub);font-size:13px;font-weight:700;line-height:1.3;border-top:4px solid transparent}
-nav a[aria-current]{color:var(--main);border-color:var(--main)}
-#toast{position:fixed;left:16px;right:16px;bottom:78px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;z-index:9;font-weight:700}
-.empty{padding:20px;border:1px dashed var(--line);border-radius:14px}
-dialog{width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
-dialog ol{margin:12px 0;padding:0;list-style:none;display:grid;gap:16px}dialog li{display:grid;gap:8px}dialog .links a{width:100%;justify-content:center}
-.io{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;display:grid;gap:10px}
+.axis{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.8em;gap:10px;font-size:13px;color:var(--sub)}.axis div{display:flex;justify-content:space-between}
+@media(max-width:480px){.cmp button,.axis{grid-template-columns:minmax(0,7.4em) minmax(0,1fr) 5.4em}}
+.chan{display:grid;gap:36px}@media(min-width:900px){.chan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:56px}}
+.fix del,.fix ins{display:block;white-space:pre-wrap;text-decoration:none;border-radius:8px;padding:8px 10px;font-size:15px;overflow-wrap:anywhere}.fix del{color:var(--sub)}.fix ins{background:var(--soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:14px 12px;scrollbar-width:none}.chips button{flex:none;font-size:14px}
+.part{border-top:1px solid var(--line);padding-block:16px;display:grid;gap:8px}.part .row{flex-wrap:nowrap}.part .row button{flex:none;font-size:14px;padding-inline:14px}
+.part pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}mark{background:var(--field);color:inherit;border-radius:3px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px;margin:auto}
+nav a{min-height:64px;display:grid;justify-items:center;align-content:center;gap:3px;text-decoration:none;color:var(--sub);font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:var(--main)}
+#toast{position:fixed;left:20px;right:20px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;z-index:9;font-weight:500}
+.empty{padding:20px 0;color:var(--sub)}
+dialog{width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#11131c99}
+dialog ol{margin:16px 0;padding:0;list-style:none;display:grid;gap:18px}dialog li{display:grid;gap:8px}dialog .links a{width:100%;justify-content:center}
+.io{border-top:1px solid var(--line);margin-top:16px;padding-top:18px;display:grid;gap:12px}
 #ph-img{border-radius:6px;object-fit:cover}
+.iv{display:grid;gap:36px}@media(min-width:900px){.iv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}}.iv>div{display:grid;gap:14px;align-content:start}
+#iv-when.no{font-size:16px;font-weight:400;color:var(--sub)}#iv-when:not(.no){font-size:28px;font-weight:500;line-height:1.3}
+#pr{background:var(--main);color:var(--on);border-radius:20px;padding:24px;display:grid;gap:14px;min-height:240px;align-content:space-between}#pr-q{font-size:24px;line-height:1.45;font-weight:500}#pr-t{font-size:40px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums}#pr-a{white-space:pre-wrap;border-top:1px solid;padding-top:12px}#pr button{border-color:currentColor}#pr .go{background:var(--on);color:var(--main)}
+.ask{margin:0;padding-left:1.2em;display:grid;gap:6px}.ask li::marker{color:var(--main)}
+@media(prefers-reduced-motion:no-preference){summary::after,button{transition:.15s}}
 </style></head><body>
 
 <main id="v-list">
-<header class="top"><div class="wrap"><h1>転職ノート</h1><p id="sum">読み込んでいます…</p><div class="steps" id="steps"></div><p id="fresh" style="margin-top:12px"></p></div></header>
-<section class="due" id="due" hidden><div class="wrap"><h3>締切が近い求人</h3><ul id="dues"></ul></div></section>
+<header class="hero"><div class="wrap"><div><h1>転職ノート</h1><p id="sum">読み込んでいます…</p></div><div data-art="list"></div></div></header>
+<section class="wrap"><div class="steps" id="steps"></div><p class="meta" id="fresh"></p></section>
+<section class="due" id="due" hidden><div class="wrap"><h2 style="margin-top:20px">締切が近い求人</h2><ul id="dues"></ul></div></section>
 <section class="sec wrap">
-<div class="tools">
-<label class="wide">さがす<input id="f-q" type="search" placeholder="施設名、診療科、住所"></label>
+<h2 style="margin-bottom:12px">求人の候補</h2><label>さがす<input id="f-q" type="search" placeholder="施設名、診療科、住所"></label>
+<details><summary>絞り込みと並べ替え</summary><div class="tools">
 <label>分類<select id="f-g"><option value="">すべて</option><option value="A">A 優先</option><option value="B">B 検討</option><option value="C">C 確認してから</option></select></label>
 <label>状況<select id="f-s"></select></label>
 <label class="wide">並べ替え<select id="f-o"><option value="no">おすすめ順</option><option value="lim">締切が近い順</option><option value="pay">年収の上限が高い順</option><option value="com">通勤が短い順</option><option value="like">興味が高い順</option></select></label>
-</div>
+</div></details>
 <div class="list" id="list"></div>
 <details id="adder" style="margin-top:18px"><summary>候補を自分で追加する</summary>
 <form id="add" class="more"><label>施設名<input id="n-name" required></label><label>住所<input id="n-addr"></label><label>診療科<input id="n-dept"></label>
@@ -97,18 +101,25 @@ dialog ol{margin:12px 0;padding:0;list-style:none;display:grid;gap:16px}dialog l
 <label>求人ページのURL<input id="n-url" type="url" placeholder="https://"></label><label>ホームページのURL<input id="n-hp" type="url" placeholder="https://"></label><button class="go">追加する</button></form></details>
 </section></main>
 
-<main id="v-compare" hidden><header class="top"><div class="wrap"><h1>年収で比べる</h1><p>棒は年収の下限から上限です。縦の線が希望年収です。</p></div></header>
+<main id="v-compare" hidden><header class="hero"><div class="wrap"><div><h1>年収で比べる</h1><p>棒は年収の下限から上限です。縦の線が希望年収です。</p></div><div data-art="compare"></div></div></header>
 <section class="sec wrap"><label style="max-width:320px">希望年収（万円）<input id="target" type="number" min="200" max="800" step="10" value="350"></label>
 <div class="cmp" id="cmp"></div><div class="axis"><span></span><div><span>250</span><span>375</span><span>500万</span></div><span></span></div>
 <p class="meta" style="margin-top:14px">月給に、前年度などの賞与を足した試算です。しま模様は賞与の金額が不明で、賞与を含めていません。入社1年目は少ないことがあります。求人の情報は1日1回の確認を反映します。最後に確認した日は「候補」の上に出ます。</p></section></main>
 
-<main id="v-doc" hidden><header class="chanhead"><div class="wrap"><h1 id="d-title"></h1><p id="d-lead"></p></div></header>
-<section class="sec wrap chan"><div><h2>直したいことを頼む</h2>
+<main id="v-doc" hidden><header class="hero"><div class="wrap"><div><h1 id="d-title"></h1><p id="d-lead"></p></div><div id="d-art"></div></div></header>
+<section class="sec wrap iv" id="iv" hidden>
+<div><h2>次の面接</h2><label>面接を受ける所<select id="iv-job"></select></label><p id="iv-when"></p><label>面接の日時<input id="iv-date" type="datetime-local"></label><div class="links" id="iv-links"></div>
+<details><summary>準備と持ち物</summary><div class="chk" id="iv-chk"></div></details>
+<details><summary>聞いておきたいこと</summary><ul class="ask"><li>レセプトは誰が担当し、どこまで任せてもらえますか</li><li>医療事務は何人で、受付と請求をどう分けていますか</li><li>電子カルテとレセコンは、どこの製品ですか</li><li>月初の残業は、どのくらいありますか</li><li>試用期間は何か月で、給与や条件は変わりますか</li><li>賞与の昨年の実績と、支給の条件を教えてください</li><li>入職までに勉強しておくことはありますか</li></ul></details>
+<details><summary>当日の流れ</summary><ul class="ask"><li>近くに早めに着き、受付には5〜10分前に行く</li><li>診療中の患者さんを優先し、受付で名前と用件を伝える</li><li>携帯電話の音を切り、コートは入る前に脱ぐ</li><li>答えは結論から。1つの答えは1分ほどにまとめる</li><li>わからないことは、わからないと伝えて聞き直す</li><li>給与や休みは、書面（労働条件通知書）でも確かめる</li></ul><p class="meta">家族、宗教、支持政党など、仕事に関係のないことは、採用の判断に使わないよう国が求めています。<a href="https://kouseisaiyou.mhlw.go.jp/" target="_blank" rel="noopener">厚生労働省の案内</a></p></details>
+<label>面接のあとのメモ<textarea id="iv-after" rows="4" placeholder="聞かれたこと、うまく答えられなかったこと、職場の印象"></textarea></label></div>
+<div><h2>声に出して練習</h2><div id="pr"><p id="pr-q"></p><div style="display:grid;gap:14px"><p id="pr-t" role="timer">0:00</p><p id="pr-a" hidden></p><div class="row"><button class="go" id="pr-go">話し始める</button><button id="pr-show">答えを見る</button><button id="pr-next">次の質問</button></div></div></div><p class="meta">1分くらいで話し終えるのが目安です。録音はしません。</p></div></section>
+<section class="sec wrap chan"><div><h2 id="d-askh">直したいことを頼む</h2>
 <label style="margin-top:10px">応募先（あれば）<select id="d-job"></select></label>
-<div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips"></div>
+<div class="chips" id="chips"></div>
 <form id="ask"><label for="d-text">お願いの内容</label><textarea id="d-text" rows="3" placeholder="例：志望動機をもう少し短くして"></textarea><button class="go" id="d-send" style="width:100%;margin-top:8px">頼む</button></form>
 <p class="meta" style="margin-top:8px">お願いの文章に、氏名、住所、電話、メール、生年月日は入りません。職歴や勤務先の名前は入ります。AIの返事を貼って「書類に反映する」を押すと、下の書類が変わります。元に戻すときは「1つ前に戻す」を押してください。</p></div>
-<div><h2>今の書類</h2><p class="meta" id="d-left"></p><div class="row" style="margin-block:10px"><button class="go" id="d-pdf">PDFで保存</button><button id="d-word">Wordで保存</button><button id="d-copy">文章をコピー</button><button id="d-undo">1つ前に戻す</button></div>
+<div><h2 id="d-now">今の書類</h2><p class="meta" id="d-left"></p><div class="row" style="margin-block:10px"><button class="go" id="d-pdf">PDFで保存</button><button id="d-word">Wordで保存</button><button id="d-copy">文章をコピー</button><button id="d-undo">1つ前に戻す</button></div>
 <label id="d-kindw" hidden>志望動機の種類<select id="d-kind"><option value="motive_c">クリニック用</option><option value="motive_h">病院用</option></select></label>
 <div id="ph" class="io" hidden><h3>証明写真</h3><div class="row"><img id="ph-img" alt="登録した証明写真" width="60" height="80" hidden><label style="flex:1">写真を選ぶ（縦4：横3に切り抜きます）<input id="ph-in" type="file" accept="image/*"></label><button id="ph-del" hidden>写真を外す</button></div></div>
 <div id="parts" style="margin-top:14px"></div>
@@ -120,9 +131,16 @@ dialog ol{margin:12px 0;padding:0;list-style:none;display:grid;gap:16px}dialog l
 <li><label for="ai-back">3. 返事を全部コピーして、ここに貼り付ける</label><textarea id="ai-back" rows="5"></textarea></li></ol>
 <p id="ai-err" role="alert"></p><div class="row"><button class="go" id="ai-ok">書類に反映する</button><button id="ai-raw" hidden>志望動機にそのまま入れる</button><button id="ai-no">やめる</button></div></dialog>
 
-<nav><div><a href="#list">候補</a><a href="#compare">比べる</a><a href="#resume">履歴書<br>chan</a><a href="#career">職務経歴書<br>chan</a></div></nav>
+<nav><div><a href="#list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11zM12 10v6M9 13h6"/></svg>候補</a><a href="#compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-11"/></svg>比べる</a><a href="#resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9.500 9.500a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 17h7M9 14h7"/></svg>履歴書</a><a href="#career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/></svg>職務経歴書</a><a href="#interview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v8H9l-3 3v-3H4zM19 9h1v8h-2v3l-3-3h-4"/></svg>面接</a></div></nav>
 <div id="toast" role="status" hidden></div>
-<script src="local.js"></script>
-<script src="pdf.js"></script>
-<script src="app.js" defer></script>
+<script>
+// 新しい版が公開されていたら、開いたときに切り替える
+{ const now = document.querySelector('meta[name=version]').content, quiet = () => !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.getElementById('d-text')?.value;
+const check = async () => { if (now === 'dev' || document.hidden) return; try { const t = await (await fetch('./?t=' + Date.now(), { cache: 'no-store' })).text(), v = t.match(/name="version" content="(\w+)"/)?.[1]; if (!v || v === now || sessionStorage.getItem('v') === v || !quiet()) return; sessionStorage.setItem('v', v); await fetch(location.pathname, { cache: 'reload' }); location.reload(); } catch {} };
+addEventListener('load', check); document.addEventListener('visibilitychange', check); }
+</script>
+<script src="local.js?v=dev"></script>
+<script src="art.js?v=dev"></script>
+<script src="pdf.js?v=dev"></script>
+<script src="app.js?v=dev" defer></script>
 </body></html>
