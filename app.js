@@ -92,6 +92,7 @@ function top() {
   $('dues').innerHTML = near.map(j => `<li><button data-go="${esc(j.id)}"><b>あと${days(j.lim)}日</b><span>${esc(j.name)}（${md(j.lim)}）</span></button></li>`).join('');
 }
 
+const pdfRow = id => { const a = window.pdfs?.of(id) || []; return a.length ? `<div><p class="meta">作ったPDF</p><div class="links">${a.map(x => `<button data-pdf="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</div></div>` : ''; };
 function card(j) {
   const m = mk(j.id), d = days(j.lim), hp = safe(j.hp), url = safe(j.url), far = num(m.commute) && m.commute > 40;
   const f = (k, v) => v && v !== '—' ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
@@ -105,7 +106,7 @@ ${j.news && days(j.newsAt) > -8 ? `<p class="news"><b>${md(j.newsAt)}の変更</
 <div class="two"><label>状況<select id="s-${id}" data-k="status">${STATUS.map(x => `<option ${x === (m.status || '未確認') ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
 <label>通勤（分）<input id="m-${id}" data-k="commute" type="number" inputmode="numeric" min="0" max="240" value="${num(m.commute) ? m.commute : ''}" placeholder="未確認"></label></div>
 <div class="links">${url ? `<a class="go" href="${esc(url)}" target="_blank" rel="noopener">求人を見る</a>` : ''}${hp ? `<a href="${esc(hp)}" target="_blank" rel="noopener">ホームページ</a>` : `<a href="https://www.google.com/search?q=${encodeURIComponent(j.name.replace(/（.*?）/g, '') + ' ' + j.addr.split(' ')[0].replace(/（.*/, ''))}" target="_blank" rel="noopener">ホームページを検索</a>`}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('埼玉県' + j.addr.split(' ')[0].replace(/（.*/, '') + ' ' + j.name.replace(/（.*?）/g, ''))}" target="_blank" rel="noopener">地図</a></div>
-<details ${open.has(j.id) ? 'open' : ''}><summary>確認リスト・メモ・詳しい条件</summary><div class="more">
+${pdfRow(j.id)}<details ${open.has(j.id) ? 'open' : ''}><summary>確認リスト・メモ・詳しい条件</summary><div class="more">
 <div class="chk">${CHECKS.map(([k, t]) => `<label><input type="checkbox" id="k-${k}-${id}" data-chk="${k}" ${m.checks?.[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
 <label>面接の日時<input id="i-${id}" data-k="interview" type="datetime-local" value="${esc(m.interview)}"></label>
 <label>メモ<textarea id="t-${id}" data-k="memo" rows="3" placeholder="電話で聞いたこと、担当者の名前など">${esc(m.memo)}</textarea></label>
@@ -311,7 +312,9 @@ $('d-word').addEventListener('click', async () => {
   } catch { toast('保存しませんでした'); } finally { b.disabled = false; b.textContent = 'Wordで保存'; }
 });
 
-window.paperNow = () => ({ kind, parts: parts(), motive: $('d-kind').value });
+window.paperNow = () => ({ kind, parts: parts(), motive: $('d-kind').value, job: $('d-job').value });
+window.jobList = () => jobs().map(({ id, name, kind }) => ({ id, name, kind }));
+window.pdfChanged = () => { if (base.length) list(); };
 
 // 面接
 const ivId = () => $('iv-job').value, fmt = d => { const t = new Date(d); return isNaN(t) ? '' : `${t.getMonth() + 1}月${t.getDate()}日（${'日月火水木金土'[t.getDay()]}）${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; };

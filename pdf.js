@@ -53,22 +53,74 @@ window.makePDF = async ({ kind, parts, motive }) => {
   return new Promise((ok, ng) => { try { pdfMake.createPdf(def).getBlob(ok); } catch (e) { ng(e); } });
 };
 
-let url;
+// 作ったPDFを、応募先ごとに端末の中へ残す（IndexedDB）。外には送らない
+const KIND = { resume: '履歴書', career: '職務経歴書' }, esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let list = [], idb;
+const base = () => idb ||= new Promise((ok, ng) => { const r = indexedDB.open('tenshoku-pdf', 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => { idb = null; ng(r.error); }; });
+const run = async (mode, f) => { const d = await base(); return new Promise((ok, ng) => { const t = d.transaction('files', mode), q = f(t.objectStore('files')); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => ng(t.error); }); };
+const jobs = () => window.jobList?.() || [], jobName = r => jobs().find(j => j.id === r.job)?.name || r.jobName || '';
+const day = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日`; }, when = t => { const d = new Date(t); return `${day(t)} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const label = r => KIND[r.kind] + (r.kind === 'resume' ? (r.motive === 'motive_h' ? '（病院用）' : '（クリニック用）') : '');
+async function reload() { try { list = (await run('readonly', s => s.getAll())).sort((a, b) => b.at - a.at); } catch (e) { console.error(e); list = []; } drawFiles(); window.pdfChanged?.(); }
+const put = async r => { await run('readwrite', s => s.put(r)); await reload(); };
+function drawFiles() {
+  $('pf-n').textContent = list.length ? `（${list.length}件）` : '';
+  const g = new Map(); for (const r of list) { const k = r.job || ''; g.has(k) ? g.get(k).push(r) : g.set(k, [r]); }
+  const keys = [...g.keys()].sort((a, b) => !a - !b);
+  $('pf-list').innerHTML = keys.length ? keys.map(k => `<div class="pf"><h3>${k ? esc(jobName(g.get(k)[0])) : '応募先を選んでいないもの'}</h3>${g.get(k).map(r => `<button data-pdf="${esc(r.id)}"><span>${label(r)}</span><span>${when(r.at)}</span></button>`).join('')}</div>`).join('') : '<p class="meta">まだありません。「PDFで保存」を押すと、応募先ごとにここへ残ります。</p>';
+}
+const toB64 = buf => new Promise((ok, ng) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = ng; f.readAsDataURL(new Blob([buf])); });
+window.pdfs = {
+  of: id => list.filter(r => r.job === id).map(r => ({ id: r.id, text: `${KIND[r.kind]} ${day(r.at)}` })),
+  dump: async () => Promise.all((await run('readonly', s => s.getAll())).map(async ({ buf, ...r }) => ({ ...r, b64: await toB64(buf) }))),
+  load: async a => { for (const { b64: t, ...r } of a) { if (typeof r.id !== 'string' || !KIND[r.kind] || !Number.isFinite(r.at) || typeof t !== 'string') continue; const buf = Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer; if (new TextDecoder('latin1').decode(buf.slice(0, 5)) !== '%PDF-') continue; await run('readwrite', s => s.put({ id: r.id, kind: r.kind, motive: String(r.motive || ''), job: String(r.job || ''), jobName: String(r.jobName || ''), at: r.at, hash: String(r.hash || ''), buf })); } await reload(); }
+};
+const hash = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(v => v.toString(16).padStart(2, '0')).join('');
+
+let url, now;
+// PDFの画面を開く。r＝残してあるPDF
+function show(r, title, left, kept) {
+  now = kept ? r : null; const blob = new Blob([r.buf], { type: 'application/pdf' }), name = KIND[r.kind] + '.pdf';
+  URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
+  $('pdf-open').href = $('pdf-save').href = url;
+  $('pdf-h').textContent = title; $('pdf-left').hidden = !left; $('pdf-left').textContent = left || '';
+  const file = new File([blob], name, { type: 'application/pdf' }), can = !!navigator.canShare?.({ files: [file] });
+  $('pdf-share').hidden = !can; $('pdf-share').onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
+  $('pdf-job').innerHTML = '<option value="">選ばない</option>' + jobs().map(j => `<option value="${esc(j.id)}">${esc(j.name)}</option>`).join('') + (r.job && !jobs().some(j => j.id === r.job) ? `<option value="${esc(r.job)}">${esc(r.jobName)}</option>` : '');
+  $('pdf-job').value = r.job; $('pdf-jobw').hidden = $('pdf-del').hidden = !kept; $('pdf-del').textContent = 'アプリから消す'; $('pdf-del').dataset.sure = '';
+  note(r, kept); if (!$('pdf').open) $('pdf').showModal();
+}
+function note(r, kept) {
+  const j = jobs().find(x => x.id === r.job), bad = j && r.kind === 'resume' && /^病院/.test(j.kind) !== (r.motive === 'motive_h');
+  $('pdf-save').download = `${KIND[r.kind]}${r.job ? '_' + jobName(r).replace(/[\\/:*?"<>|\s]+/g, '') : ''}.pdf`;
+  $('pdf-kept').textContent = !kept ? 'アプリの中には残せませんでした。「この端末に保存」を押して残してください。' : (r.job ? `「${jobName(r)}」のPDFとして、アプリの中に残しました。` : 'アプリの中に残しました。応募先を選ぶと、その医療機関のPDFとして整理します。') + (bad ? `志望動機は${r.motive === 'motive_h' ? '病院用' : 'クリニック用'}です。応募先に合っているか確かめてください。` : '');
+}
 const showPhoto = () => { const p = photo(); $('ph-img').hidden = $('ph-del').hidden = !p; if (p) $('ph-img').src = p; };
 document.addEventListener('DOMContentLoaded', () => {
-  showPhoto();
+  showPhoto(); reload();
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pdf]'), r = b && list.find(v => v.id === b.dataset.pdf); if (r) show(r, `${label(r)} ${when(r.at)}`, '', true); });
+  $('pdf-job').addEventListener('change', async e => {
+    if (!now) return; const j = jobs().find(v => v.id === e.target.value), r = { ...now, job: j?.id || '', jobName: j?.name || '' };
+    try { await put(r); now = r; note(r, true); } catch (x) { console.error(x); e.target.value = now.job; $('pdf-kept').textContent = '応募先を変えられませんでした。もう一度選んでください。'; }
+  });
+  $('pdf-del').addEventListener('click', async e => {
+    if (!now) return; if (!e.target.dataset.sure) { e.target.dataset.sure = '1'; e.target.textContent = 'もう一度押すと消えます'; return; }
+    try { await run('readwrite', s => s.delete(now.id)); await reload(); $('pdf').close(); } catch (x) { console.error(x); $('pdf-kept').textContent = '消せませんでした。もう一度押してください。'; }
+  });
   $('d-pdf').addEventListener('click', async () => {
     const b = $('d-pdf'), x = window.paperNow(); if (!x.parts.length) return;
     const left = x.parts.filter(s => !/^motive_/.test(s.id) || x.kind === 'career' || s.id === x.motive).filter(s => /【[^】]*】/.test(s.text)).map(s => s.label);
     b.disabled = true; b.textContent = '作っています…';
     try {
-      const blob = await window.makePDF(x), name = x.kind === 'career' ? '職務経歴書.pdf' : '履歴書.pdf';
-      URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
-      $('pdf-open').href = url; $('pdf-save').href = url; $('pdf-save').download = name;
-      $('pdf-h').textContent = 'PDFができました' + (x.kind === 'career' ? '' : x.motive === 'motive_h' ? '（志望動機：病院用）' : '（志望動機：クリニック用）'); $('pdf-left').hidden = !left.length; $('pdf-left').textContent = left.length ? `【　】の空欄が残っています：${[...new Set(left)].join('、')}。提出する前に直して、もう一度PDFにしてください。` : '';
-      const file = new File([blob], name, { type: 'application/pdf' }), can = !!navigator.canShare?.({ files: [file] });
-      $('pdf-share').hidden = !can; $('pdf-share').onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
-      $('pdf').showModal();
+      const buf = await (await window.makePDF(x)).arrayBuffer(), motive = x.kind === 'career' ? '' : x.motive, j = jobs().find(v => v.id === x.job);
+      const src = x.parts.filter(s => !/^motive_/.test(s.id) || s.id === motive).map(s => [s.id, s.text]);
+      let r = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6), kind: x.kind, motive, job: j?.id || '', jobName: j?.name || '', at: Date.now(), buf }, kept = true;
+      try {
+        r.hash = await hash(JSON.stringify([src, x.kind === 'resume' ? photo() : '']));
+        const same = list.find(v => v.kind === r.kind && v.job === r.job && v.motive === r.motive && v.hash === r.hash);   // 中身が同じなら増やさない
+        if (same) r = { ...r, id: same.id }; await put(r); navigator.storage?.persist?.().catch(() => {});
+      } catch (e) { console.error(e); kept = false; }
+      show(r, 'PDFができました' + (x.kind === 'career' ? '' : motive === 'motive_h' ? '（志望動機：病院用）' : '（志望動機：クリニック用）'), left.length ? `【　】の空欄が残っています：${[...new Set(left)].join('、')}。提出する前に直して、もう一度PDFにしてください。` : '', kept);
     } catch (e) { console.error(e); $('io-msg').textContent = 'PDFを作れませんでした。通信を確かめて、もう一度押してください。'; $('io-msg').scrollIntoView({ block: 'center' }); }
     b.disabled = false; b.textContent = 'PDFで保存';
   });

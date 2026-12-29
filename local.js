@@ -38,13 +38,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const f = e.target.files[0]; if (!f) return;
     try {
       const x = JSON.parse(await f.text()), good = Object.entries(x).filter(([k, v]) => /^(marks|jobs|settings|docs)\/[\w-]+$/.test(k) && (v === null || typeof v === 'object'));
-      if (!good.length) throw 0;
+      const pd = Array.isArray(x.pdfs) ? x.pdfs : []; if (!good.length && !pd.length) throw 0;
       for (const [k, v] of good) if (k.startsWith('docs/') && !(Array.isArray(v?.sections) && v.sections.every(s => typeof s.id === 'string' && typeof s.text === 'string'))) throw 0;
       if (good.some(([k]) => S[k]) && !confirm('この端末に保存した同じ項目を、読み込むデータで置き換えます。よろしいですか？')) { e.target.value = ''; return; }
-      for (const [k, v] of good) S[k] = v; put(); location.reload();
+      if (pd.length) await window.pdfs.load(pd); for (const [k, v] of good) S[k] = v; put(); location.reload();
     } catch { say('読み込めませんでした。「書類データ.json」か、このアプリで保存した控えを選んでください。'); }
     e.target.value = '';
   });
-  $('io-out').addEventListener('click', () => { save(new Blob([JSON.stringify(S)], { type: 'application/json' }), `転職ノートの控え_${new Date().toLocaleDateString('sv')}.json`); say('控えを保存しました。個人情報が入っているので、人に渡さないでください。'); });
+  $('io-out').addEventListener('click', async () => { let pd; try { pd = await window.pdfs.dump(); } catch (e) { console.error(e); } save(new Blob([JSON.stringify(pd?.length ? { ...S, pdfs: pd } : S)], { type: 'application/json' }), `転職ノートの控え_${new Date().toLocaleDateString('sv')}.json`); say((pd ? '控えを保存しました。' : '控えを保存しました。ただし、作ったPDFは入れられませんでした。') + '個人情報が入っているので、人に渡さないでください。'); });
 });
 }
