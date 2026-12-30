@@ -26,6 +26,8 @@ def text(h):
 def date(m): return '%s-%02d-%02d' % (m[1], int(m[2]), int(m[3])) if m else ''
 def pick(p, t):
     m = re.search(p, t); return m[1].strip()[:160] if m else ''
+def posted(u, h):   # 求人の日付。ハローワークは受付日、ほかは更新日
+    return date(re.search(r'(?:受付年月日|更新日 ?:|最終更新) ?(\d{4})[年/](\d+)[月/](\d+)', text(h)))
 def parse(u, h):
     if h.startswith('ERR'): return 'unknown', {}
     t = text(h)
@@ -73,6 +75,7 @@ for j in TRACK:
         if d: ST['changes'].append({'date': TODAY, 'id': j['id'], 'd': d})
     if s != 'unknown': ST['jobs'][j['id']] = {'s': s, 'f': f if s == 'open' else (old or {}).get('f', {})}
     res[j['id']] = s, f
+    if s == 'open' and posted(u, P[u]): ST.setdefault('up', {})[j['id']] = posted(u, P[u])
 
 live = {}; badarea = []
 for a, u in au.items():
@@ -98,6 +101,7 @@ for j in TRACK:
             n = bo if isinstance(bo, (int, float)) else None; o.update(money(w[0], w[-1], n)); o['bo'] = n if n is not None else '不明'
         if f.get('年間休日') and f['年間休日'] != b.get('年間休日'): o['hol'] = int(f['年間休日'])
         if f.get('残業') and f['残業'] != b.get('残業'): o['ot'] = float(f['残業'])
+    if ST.get('up', {}).get(j['id']): o['up'] = ST['up'][j['id']]
     c = [c for c in ST['changes'] if c['id'] == j['id']]
     if c: o['news'] = ' / '.join(c[-1]['d']).replace('open', '募集中').replace('closed', '募集終了'); o['newsAt'] = c[-1]['date']
     if s != 'open' or o: ups[j['id']] = {'state': s, 'checked': TODAY, **o}
@@ -115,7 +119,7 @@ for u in want:
     used.add(place); added += 1; h = f.get('年間休日') or pick(r'年間休日 ?(\d+)日', t); bo = mon(f.get('賞与')) or mon(pick(r'(賞与月数 .{0,20})', t))
     r = {'name': re.sub(r' ?の医療事務求人.*', '', c['name']), 'addr': re.sub(r'^埼玉県 ?', '', c['addr']), 'dept': pick(r'診療科目 (.{2,80}?) (?:病床数|外来患者|受動喫煙|応募画面|認定|関連施設)', t) or '求人ページで確認',
          'sta': pick(r'最寄駅 (.{2,40}?) (?:交通アクセス|設立|職員数|診療科目|受動喫煙)', t), 'kind': '病院' if '病院' in c['name'] + place or '医療センター' in place else 'クリニック', 'g': 'B 検討', **m, 'bo': bo if bo else '不明',
-         'lim': f.get('期限', ''), 'url': u, 'job': pick(r'仕事内容 (.{10,160})', t), 'need': pick(r'(?:必須経験・スキル|【応募要件】) (.{2,80}?) (?:シフト|【)', t), 'good': '', 'bad': '自動で見つけた求人です。条件は求人ページで確かめてください', 'isNew': True, 'found': TODAY}
+         'lim': f.get('期限', ''), 'url': u, 'job': pick(r'仕事内容 (.{10,160})', t), 'need': pick(r'(?:必須経験・スキル|【応募要件】) (.{2,80}?) (?:シフト|【)', t), 'good': '', 'bad': '自動で見つけた求人です。条件は求人ページで確かめてください', 'isNew': True, 'found': TODAY, 'up': posted(u, N[u])}
     if h: r['hol'] = int(h)
     AUTO['a%s%d' % (TODAY.replace('-', ''), added)] = r
 

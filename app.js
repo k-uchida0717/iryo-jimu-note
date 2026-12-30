@@ -62,7 +62,7 @@ const open = new Set();
 
 let tt; const toast = (m, ms = 3200) => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, ms); };
 // 毎日の確認結果（updates）を、元の求人情報に重ねる。入力した内容（marks）とは別に持つ
-const KEYS = ['lim', 'lo', 'hi', 'bo', 'hol', 'ot', 'alo', 'ahi', 'nobonus', 'fix', 'url', 'time', 'rest', 'need', 'doc', 'bad'];
+const KEYS = ['lim', 'lo', 'hi', 'bo', 'hol', 'ot', 'alo', 'ahi', 'nobonus', 'fix', 'url', 'time', 'rest', 'need', 'doc', 'bad', 'up'];
 const jobs = () => [...base, ...added].map(j => { const mt = ups.meta || {}, seen = (mt.open || []).includes(j.id), u = ups[j.id] || (seen ? {} : null); if (!u) return j; if (seen && !(u.checked > mt.checked)) { u.state = 'open'; u.checked = mt.checked; } const o = { ...j, state: u.state, checked: u.checked, news: u.news, newsAt: u.newsAt }; for (const k of KEYS) if (u[k] !== undefined) o[k] = u[k]; return o; });
 const mk = id => marks[id] || {};
 const days = d => { if (!d) return null; const [y, m, x] = d.split('-').map(Number), n = new Date(); return Math.round((new Date(y, m - 1, x) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
@@ -98,7 +98,7 @@ function card(j) {
   const f = (k, v) => v && v !== '—' ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
   const id = esc(j.id);
   return `<article class="card ${off(j) ? 'off' : ''}" id="c-${id}" data-id="${id}">
-<div class="row"><span class="tag ${j.g[0] === 'A' ? 'a' : ''}">${esc(j.g)}</span><span class="tag">${esc(j.kind)}</span>${d !== null ? `<span class="tag ${d <= 14 ? 'hot' : ''}">${d < 0 ? '期限切れ' : '期限 ' + md(j.lim)}</span>` : ''}${j.state === 'closed' ? '<span class="tag hot">募集終了の表示</span>' : j.state === 'unknown' ? '<span class="tag">最新の状況を確認できず</span>' : ''}${j.isNew && days(j.found) > -8 ? '<span class="tag hot">新着</span>' : ''}${num(m.commute) ? `<span class="tag ${far ? 'hot' : ''}">通勤 ${m.commute}分</span>` : ''}</div>
+<div class="row"><span class="tag ${j.g[0] === 'A' ? 'a' : ''}">${esc(j.g)}</span><span class="tag">${esc(j.kind)}</span>${d !== null ? `<span class="tag ${d <= 14 ? 'hot' : ''}">${d < 0 ? '期限切れ' : '期限 ' + md(j.lim)}</span>` : ''}${j.state === 'closed' ? '<span class="tag hot">募集終了の表示</span>' : j.state === 'unknown' ? '<span class="tag">最新の状況を確認できず</span>' : ''}${j.isNew && days(j.found) > -8 ? '<span class="tag hot">新着</span>' : ''}${j.up ? `<span class="tag">${md(j.up)} ${/hellowork/.test(j.url) ? '受付' : '更新'}</span>` : ''}${num(m.commute) ? `<span class="tag ${far ? 'hot' : ''}">通勤 ${m.commute}分</span>` : ''}</div>
 <h2>${esc(j.name)}</h2><p>${esc(j.dept)}<br><span class="meta">${esc(j.addr)}${j.sta ? '｜' + esc(j.sta) : ''}</span></p>
 <div class="pay"><span>年収の目安</span><b>${pay(j)}</b></div>${bar(j)}
 ${j.news && days(j.newsAt) > -8 ? `<p class="news"><b>${md(j.newsAt)}の変更</b> ${esc(j.news)}</p>` : ''}${j.good ? `<p><b>合う点</b> ${esc(j.good)}</p>` : ''}${j.bad ? `<p><b>注意</b> ${esc(j.bad)}</p>` : ''}
@@ -117,7 +117,7 @@ ${j.mine ? `<button data-del="1">この候補を消す</button>` : ''}</div></de
 function shown() {
   const q = $('f-q').value.trim(), g = $('f-g').value, s = $('f-s').value, o = $('f-o').value, last = v => v === null || v === undefined || v === '' ? 1e9 : v;
   const r = jobs().filter(j => (!q || (j.name + j.dept + j.addr + j.sta).includes(q)) && (!g || j.g[0] === g) && (!s || (mk(j.id).status || '未確認') === s));
-  const key = { no: j => j.n, lim: j => days(j.lim) < 0 ? 1e8 : last(days(j.lim)), pay: j => -(num(j.ahi) ? j.ahi : num(j.alo) ? j.alo : 0), com: j => last(mk(j.id).commute), like: j => { const i = LIKES.indexOf(mk(j.id).like); return i < 0 ? 2.5 : i; } }[o];
+  const key = { no: j => j.n, new: j => -(Date.parse(j.up || j.found || '') || +(/^u(\d{13})$/.exec(j.id) || [])[1] || 0), lim: j => days(j.lim) < 0 ? 1e8 : last(days(j.lim)), pay: j => -(num(j.ahi) ? j.ahi : num(j.alo) ? j.alo : 0), com: j => last(mk(j.id).commute), like: j => { const i = LIKES.indexOf(mk(j.id).like); return i < 0 ? 2.5 : i; } }[o];
   return r.sort((a, b) => off(a) - off(b) || key(a) - key(b) || a.n - b.n);
 }
 function list() {
